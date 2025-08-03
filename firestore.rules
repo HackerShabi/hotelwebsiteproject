@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Rules for rooms collection - allow everyone to read
+    match /rooms/{roomId} {
+      allow read: if true;
+      allow write: if request.auth != null; // Only authenticated users can write rooms (admin)
+    }
+    
+    // Rules for bookings collection - only authenticated users can write
+    match /bookings/{bookingId} {
+      allow read: if request.auth != null; // Only authenticated users can read bookings
+      allow write: if request.auth != null; // Only authenticated users can write bookings
+    }
+    
+    // Rules for contacts collection - anyone can write (submit contact form)
+    match /contacts/{contactId} {
+      allow read: if request.auth != null; // Only authenticated users (admin) can read contacts
+      allow write: if true; // Anyone can submit contact form
+    }
+  }
+}
